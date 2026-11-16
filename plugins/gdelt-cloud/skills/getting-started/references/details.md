@@ -39,11 +39,11 @@ can join them to the news: SEC filings, US federal awards and FARA, sanctions an
 screening lists, energy and heavy-industry asset registries, vessel positions, FRED macro series,
 AI compute. The join key is the entity id, which is why rule 1 below matters more than any other.
 
-**Freshness.** The pipeline is continuous, not a nightly batch: articles are ingested, clustered and
-coded **hourly**, and the daily snapshots the API reads are rebuilt **every 30 minutes**. Today's
-numbers are still moving — end a window yesterday if you need day-over-day stability. Every
-`/api/v2/events` response carries `meta.settled_at`, so you never have to guess how fresh a number
-is. Cadence per layer: `/concepts#how-fresh-is-it`.
+**Freshness.** New Events and Stories arrive throughout the day, and recent days keep filling for a
+while after they end — end a window yesterday if you need day-over-day stability. Every Events and
+Stories response says what it covers: `meta.query_window` is the dates actually served, and
+`meta.coverage` says whether every date is complete (`window_complete`) and which are not available
+yet (`missing_dates`, `awaiting_dates`), never counting them as zero. See `/concepts#how-fresh-is-it`.
 
 **Where the values live.** Never hardcode a value list from an example. Every vocabulary the API
 validates against is published at `/reference/enums`, and each is labelled **closed** (fixed — safe
@@ -61,18 +61,11 @@ Verify them against the response; written guidance alone does not prove correctn
 ```
 Base URL   https://gdeltcloud.com/api/v2
 Auth       Authorization: Bearer gdelt_sk_...
-Keys       https://gdeltcloud.com/api-keys   (programmatic access during evaluation or on paid/Academic plans)
+Keys       https://gdeltcloud.com/api-keys   (plans: https://gdeltcloud.com/pricing)
 ```
 
-New accounts get a 7-day evaluation with 1,000 QU, REST API and MCP access, and up to three daily
-email Monitors. Bulk downloads remain paid-only. After the evaluation, Free keeps the web app and
-API Arena with 50 QU a month, saved Monitor settings and previews; API keys, OAuth, MCP, scheduled
-Monitor execution, Monitor webhooks and bulk downloads require active access. Eligible existing
-personal workspaces can claim a one-time 500 QU grant valid for 7 days.
-
-Verified Academic & Research accounts get permanent no-cost access with 5,000 QU a month, API and
-MCP access, five daily Monitors, Monitor webhooks, bulk downloads, and every data surface; Briefs are
-excluded.
+What each plan includes, Free and Academic among them, is on https://gdeltcloud.com/pricing. Link
+to that page rather than restating plan terms from memory.
 
 Two MCP servers are wired by this plugin. `gdelt-cloud` is the data; `gdelt-cloud-docs` is the
 documentation. When you need a parameter, a value list, or a response shape, **ask `gdelt-cloud-docs`
@@ -116,9 +109,10 @@ A returned terminal `e_…` is useful across many sources, but never invent one 
 identifier from the candidate evidence, or mark that leg unavailable.
 
 **3. A `/summary` endpoint is close to its list sibling, but not identical.**
-Count before you list. `/events/summary` takes most of the list's filters — `days`, `date`,
-`date_start`/`date_end`, `entity`, `country_match`, `geo_precision_max` — and not the list-only
-concerns `search`, `sort` and `cursor`. Descriptor-backed v2 endpoints reject an unknown parameter
+Count before you list. `/events/summary` takes most of the list's filters — `days`,
+`date_start`/`date_end`, `entity`, `country_match`, `geo_precision_max` — but not the list-only
+`sort` and `cursor`, and its `search` counts a literal phrase or one named person or organisation
+instead of ranking by meaning. Descriptor-backed v2 endpoints reject an unknown parameter
 with `400 UNKNOWN_PARAM`; older compatibility surfaces may instead report it under
 `applied_filters.ignored`. Read the exact per-endpoint parameter set from `/reference/endpoints` or
 the OpenAPI spec through the docs MCP, and never interpret a result until every sent filter was
@@ -148,10 +142,10 @@ It echoes what the server actually used, under canonical names. A filter you pas
 from it was not applied. This is the fastest way to catch rules 2, 3 and 5 going wrong.
 
 **9. Bound every query by date, and know where history starts.**
-Windows are capped on most endpoints, and consistently coded history begins in **March 2026** —
-earlier dates return a near-empty result that reads like a bug and is not. Both the cap and the
-start move as coverage is backfilled: the caps are per-endpoint at `/reference/endpoints`, and the
-earliest date a surface can answer for is at `/metrics/limits`. If you want the corpus as files
+Windows are capped on most endpoints, and consistently coded history begins in **March 2026**. A
+window entirely before it returns `400 DATE_OUT_OF_COVERAGE`; one that starts before it is trimmed
+to the covered part, and `meta.window_adjustment` says so. Every response states where coverage
+starts in `meta.coverage.start`; the caps are per-endpoint at `/reference/endpoints`. If you want the corpus as files
 rather than pages of JSON, see "Bulk downloads" below.
 
 **10. `count()` over events is not an incident count — read `incident`.**
@@ -278,11 +272,7 @@ Public officials are person entities distinguished by published office evidence,
 kind of person page. Countries and Situations have public frozen daily editions and live signed-in
 views. Open linked evidence in new tabs while retaining the selected dates and time basis.
 
-A new account starts a 7-day evaluation with 1,000 QU and every dataset over the API and MCP, with
-one optional 7-day extension on request. Afterwards the Free plan continues in the web app with
-50 QU a month, including Atlas, but customer REST keys, OAuth/MCP, Monitor execution and exports
-pause until you subscribe. Keys and Monitor settings remain saved. Every Free account can claim a
-one-time 500 QU grant, valid 7 days from activation, announced by email — so a key that answers
-`403 PROGRAMMATIC_ACCESS_DENIED` after the evaluation is a plan state, not a broken key.
+What each plan includes is on https://gdeltcloud.com/pricing. A key that answers
+`403 PROGRAMMATIC_ACCESS_DENIED` is a plan state, not a broken key: read `code` and stop retrying.
 Paid subscribers and active trials can create shared Situations for 5 QU; canonical reuse costs
 0 QU and retries reuse the original idempotency key. See the core API skill before this write.

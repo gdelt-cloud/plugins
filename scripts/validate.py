@@ -47,10 +47,11 @@ EXPECTED_GDELT_SKILLS = {
 
 # ★ THE FREE TIER STOPPED READING THE API ON 2026-09-08, AND THIS README SAID OTHERWISE.
 # "the free plan reads every dataset" was true when written and became a false promise the night
-# the programmatic cutoff shipped. The monorepo pins the numbers in one leaf
-# (nextjs_/lib/evaluation-constants.ts + lib/access/free-programmatic-cutoff.ts) and its
-# tests/marketing/free-plan-copy.test.ts asserts the SAME tokens here when this repo is checked out
-# beside it — so the two repos cannot disagree silently. Change a number there first.
+# the programmatic cutoff shipped. Plan terms changed twice more after that, and every restatement
+# here went stale with them. So the plugins state NO plan terms: they link to the pricing page,
+# which is generated from the monorepo's plan constants. The monorepo's
+# tests/marketing/free-plan-copy.test.ts holds this repo to the same rule when it is checked out
+# beside it.
 FORBIDDEN_CLAIMS = [
     re.compile(r'free plan (can )?reads? every dataset', re.I),
     re.compile(r'including the free tier', re.I),
@@ -58,8 +59,19 @@ FORBIDDEN_CLAIMS = [
     re.compile(r'entity_match[^\n]{0,80}defaults? to\s+`?material', re.I),
     re.compile(r'accepted values are\s+`?material', re.I),
 ]
-FREE_PLAN_TOKENS = ('1,000 QU', '50 QU', '500 QU')
-FREE_PLAN_TOKEN_FILES = ('README.md', 'plugins/gdelt-cloud/skills/getting-started/references/client-setup.md')
+PRICING_URL = 'https://gdeltcloud.com/pricing'
+PRICING_LINK_FILES = ('README.md', 'plugins/gdelt-cloud/skills/getting-started/references/client-setup.md')
+# A plan allowance restated in prose: a monthly QU amount, an evaluation or trial length, a one-time
+# grant, a starter-call count. Prices of single API actions ("5 QU" for a shared Situation) are API
+# contract, not plan terms, and stay allowed.
+PLAN_TERM_RESTATEMENTS = [
+    re.compile(r'\b\d[\d,]*\s*QU\s+(?:a|per)\s+month', re.I),
+    re.compile(r'\b\d[\d,]*\s*QU\s+monthly', re.I),
+    re.compile(r'\b\d+-day\s+(?:evaluation|trial|extension)', re.I),
+    re.compile(r'\bone-time\s+\d[\d,]*\s*QU', re.I),
+    re.compile(r'\b\d[\d,]*\s*QU\s+grant', re.I),
+    re.compile(r'\b\d[\d,]*\s+starter\s+calls', re.I),
+]
 CLAIM_SCANNED_MANIFESTS = (
     '.claude-plugin/marketplace.json',
     '.agents/plugins/marketplace.json',
@@ -115,15 +127,20 @@ def check_customer_copy():
             if m:
                 errs.append(f"{f.relative_to(ROOT)}: forbidden claim {m.group(0)!r} — the Free tier "
                             f"no longer reads the API after the evaluation")
-    for rel in FREE_PLAN_TOKEN_FILES:
+    for rel in PRICING_LINK_FILES:
         f = ROOT / rel
         if not f.exists():
-            errs.append(f"{rel}: missing, so the Free-plan numbers are not stated")
+            errs.append(f"{rel}: missing, so nothing links readers to the plan terms")
             continue
+        if PRICING_URL not in f.read_text():
+            errs.append(f"{rel}: must link {PRICING_URL} for plan terms")
+    for f in [ROOT / 'README.md', *sorted((ROOT / 'plugins').rglob('*.md'))]:
         text = f.read_text()
-        for token in FREE_PLAN_TOKENS:
-            if token not in text:
-                errs.append(f"{rel}: must state {token!r} (pinned by the monorepo constants)")
+        for pattern in PLAN_TERM_RESTATEMENTS:
+            m = pattern.search(text)
+            if m:
+                errs.append(f"{f.relative_to(ROOT)}: restates a plan term {m.group(0)!r} — link "
+                            f"{PRICING_URL} instead")
     skills = ROOT / 'plugins' / 'gdelt-cloud' / 'skills'
     for skill, keywords in DESCRIPTION_KEYWORDS.items():
         f = skills / skill / 'SKILL.md'

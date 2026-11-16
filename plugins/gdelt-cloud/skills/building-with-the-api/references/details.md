@@ -86,12 +86,13 @@ Filter echoes use canonical names and do not necessarily echo transport controls
 filters using documented aliases instead of treating every absent request key as ignored.
 Read errors, coverage, truncation and any returned note before interpreting an empty page.
 
-## 3. `search=` and `/summary` do not compose — bucket client-side
+## 3. `/summary` counts a literal `search` — bucket meaning-based results client-side
 
-`/events/summary` **rejects** `search=` with a 400. This is deliberate: semantic retrieval ranks a
-bounded candidate pool, and an aggregate over a pool is not an aggregate over the corpus. The
-consequence for a build is real, so plan for it: **there is no server-side time series for a semantic
-query.** Walk the bounded candidate list and bucket it in your own code, explicitly labeling it as retrieval coverage, not population counts.
+On `/events/summary`, `search` counts Events that contain the phrase literally, or the rows of one
+named person or organisation; it does not rank by meaning. The list endpoint's `search` ranks a
+bounded candidate pool, and an aggregate over a pool is not an aggregate over the corpus, so plan for
+it: **there is no server-side time series for a meaning-based query.** Walk the bounded candidate
+list and bucket it in your own code, explicitly labeling it as retrieval coverage, not population counts.
 
 ```python
 from collections import Counter
@@ -138,8 +139,8 @@ call instead of a walk.
 
 ## 5. Caching and cadence
 
-The pipeline is continuous. Articles are ingested, clustered and coded hourly; the snapshots the API
-reads are rebuilt every 30 minutes. So:
+New Events and Stories arrive throughout the day, and recent days keep filling for a while after
+they end. So:
 
 - **Cache with revalidation.** Key by endpoint, normalized filters, access scope and version/freshness.
   Closed dates can still receive corrections or backfills; today generally needs a shorter TTL.

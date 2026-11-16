@@ -24,16 +24,9 @@ with a plausible-looking answer rather than an error.
 /plugin install gdelt-cloud@gdelt-cloud
 ```
 
-You will be asked for an API key on enable. Create an account at
-[gdeltcloud.com/api-keys](https://gdeltcloud.com/api-keys). New accounts get a 7-day evaluation with
-1,000 QU, REST API and MCP access, and up to three daily email Monitors; bulk downloads remain
-paid-only. After the evaluation, Free keeps the UI, API Arena, saved Monitor settings and previews
-with 50 QU a month; API, MCP and scheduled Monitor execution require active access. Eligible
-existing personal workspaces can claim a one-time 500 QU grant valid for 7 days.
-
-Verified Academic & Research accounts get permanent no-cost access with 5,000 QU a month, API and
-MCP access, five daily Monitors, Monitor webhooks, bulk downloads, and every data surface; Briefs are
-excluded.
+You will be asked for an API key on enable. Create one at
+[gdeltcloud.com/api-keys](https://gdeltcloud.com/api-keys). What each plan includes, Free and
+Academic among them, is on [gdeltcloud.com/pricing](https://gdeltcloud.com/pricing).
 
 Non-interactively:
 
@@ -58,10 +51,18 @@ than prompting, so export it in whatever shell profile Codex inherits before sta
 
 ### Just the docs, no account
 
-If you only want your agent to read the API reference while it writes code:
+If you only want your agent to read the API reference while it writes code, in Claude Code:
 
 ```bash
+/plugin marketplace add gdelt-cloud/plugins
 /plugin install gdelt-cloud-docs@gdelt-cloud
+```
+
+In Codex:
+
+```bash
+codex plugin marketplace add gdelt-cloud/plugins
+codex plugin add gdelt-cloud-docs@gdelt-cloud
 ```
 
 No key, no signup. It wires the documentation MCP server only.
@@ -78,9 +79,9 @@ Two servers, both Streamable HTTP:
 These are JSON-RPC transports. A plain browser GET may return 405; verify a connection by MCP
 initialization/discovery, not by treating a browser page as the protocol test.
 
-The canonical data endpoint is `https://mcp.gdeltcloud.com/mcp`, hosted on Manufact. Existing
-Horizon connections remain available during migration. Update the connection explicitly; OAuth
-credentials for a different server URL may require reconnecting through the host.
+The canonical data endpoint is `https://mcp.gdeltcloud.com/mcp`. If you connected to an earlier
+address, update the connection explicitly; OAuth credentials for a different server URL may require
+reconnecting through the host.
 
 ### By hand, without the plugin system
 
@@ -153,7 +154,7 @@ distinguish reads from mutations; confirm Monitor/Situation changes before execu
 docs-only product exposes no data-server writes.
 The same connected tool may be gated by account/workspace entitlement; visibility is not access.
 
-The account actions are ordinary links: [Create account](https://gdeltcloud.com/signup) and
+The account actions are ordinary links: [Create account](https://gdeltcloud.com/auth/sign-up) and
 [View plans](https://gdeltcloud.com/pricing). No plugin performs signups or purchases for the user.
 
 ### Skills
@@ -161,7 +162,7 @@ The account actions are ordinary links: [Create account](https://gdeltcloud.com/
 
 | Skill | For |
 |---|---|
-| `getting-started` | The rules that decide whether a call is correct, identity resolution first, and what a Free account keeps after the evaluation. Short onboarding entrypoint with optional conventions and MCP reference. |
+| `getting-started` | The rules that decide whether a call is correct, identity resolution first, and where plan terms live. Short onboarding entrypoint with optional conventions and MCP reference. |
 | `core-api` | Maps a plain-English ask onto the right endpoint — Events, Stories, Situations, Countries, activity, offices — and the minimal correct call |
 | `building-with-the-api` | Writing CODE against it: paging to the end, truncated vs empty, caching, cadence — plus first principles and four worked builds |
 | `hosted-monitors` | Resolve → preview → create → inspect: Event/Story Monitors and query Monitors over Events, Stories, Entities or Activity, signed webhooks, exact replay |
@@ -204,7 +205,7 @@ public and account-free.
 - Docs — <https://docs.gdeltcloud.com>
 - Page index for agents — <https://docs.gdeltcloud.com/llms.txt>
 - API reference — <https://docs.gdeltcloud.com/api-reference>
-- Setup — <https://gdeltcloud.com/build>
+- Quickstart — <https://docs.gdeltcloud.com/quickstart>
 
 Issues and questions: <hello@gdeltcloud.com>
 

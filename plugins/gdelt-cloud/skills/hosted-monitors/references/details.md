@@ -87,7 +87,7 @@ feeds it: an `entity` subject over its cast, or a query subject over `/api/v2/st
 `/api/v2/events` carrying the same filters the Situation's discovery used. To watch a country's
 publication activity or office-holder record changes, use a query subject over `/api/v2/activity`
 with `time_basis=recorded` (and `kind=office_holder` for the roster). Say so when asked to "monitor
-this Situation" — the Situation itself re-adjudicates hourly and is read, not subscribed to.
+this Situation" — the Situation itself is maintained continuously and is read, not subscribed to.
 
 Query Monitors match newly committed qualifying publications since the previous successful
 checkpoint, including late arrivals with older reporting or occurrence dates. Hourly or daily
