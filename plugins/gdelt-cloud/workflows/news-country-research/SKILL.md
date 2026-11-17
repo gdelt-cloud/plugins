@@ -15,11 +15,11 @@ Use Events for incidents and analytical aggregation, Stories for clustered narra
 
 ```python
 search_events(
-    country=["France"], country_match="location", start_date="2026-09-21",
-    end_date="2026-09-27", limit=5, include_images=True, include_entity_images=True)
+    country=["France"], country_match="location", date_start="2026-09-21",
+    date_end="2026-09-27", limit=5, include_images=True, include_entity_images=True)
 search_stories(
-    country=["France"], country_match="location", start_date="2026-09-21",
-    end_date="2026-09-27", limit=5, include_images=True, include_entity_images=True)
+    country=["France"], country_match="location", date_start="2026-09-21",
+    date_end="2026-09-27", limit=5, include_images=True, include_entity_images=True)
 get_countries(
     country="France", basis="reporting", date_start="2026-09-21",
     date_end="2026-09-27", include_event_metrics=True)
