@@ -117,8 +117,8 @@ needs_review = [r for r in rows if r not in name_matches and r not in ranked_sem
 ```
 
 `match_type` tells you which arm found the row: `semantic` (embedding distance, carries a
-`search_score`) or `name` (literal match, `search_score` is `null` — a name hit has no computed
-distance, and the API will not invent one). The key is absent entirely on non-search requests.
+`search_score`) or `name` (literal match; it can carry the score of its semantic match, otherwise
+`search_score` is `null`). The key is absent entirely on non-search requests.
 Review returned summaries and underlying source evidence for decision-changing relevance. A
 validated cutoff for one task is not automatically valid for another or a later retrieval version.
 
@@ -231,7 +231,7 @@ number is measured on. A Situation's `origin` is the earliest member with materi
 true beginning.
 
 **Resolve before you discover.** Every destination endpoint that takes `entity` wants the id that
-`GET /api/v2/search?q=<name>&country_match=strict` returned, after you inspected the candidates
+`GET /api/v2/search?q=<name>` returned, after you inspected the candidates
 and chose one. Reuse that id across Events, Stories, Situations, activity and offices; never let a
 bare name cross an endpoint boundary, and never take the first candidate by position.
 
@@ -265,7 +265,7 @@ Keep an executed activity request as a scheduled check, saved paused, then enabl
 ```bash
 # 1. resolve the subject and choose the candidate yourself
 curl -G "https://gdeltcloud.com/api/v2/search" -H "Authorization: Bearer $GDELT_API_KEY" \
-  --data-urlencode "q=<name>" --data-urlencode "country_match=strict"
+  --data-urlencode "q=<name>"
 
 # 2. preview the standing question (1 QU, never delivers)
 curl -X POST "https://gdeltcloud.com/api/v2/monitors/preview" -H "Authorization: Bearer $GDELT_API_KEY" \
@@ -337,7 +337,7 @@ Resolve once, then read every surface with the same id.
 
 ```bash
 curl -G "https://gdeltcloud.com/api/v2/search" -H "Authorization: Bearer $GDELT_API_KEY" \
-  --data-urlencode "q=<name>" --data-urlencode "country_match=strict"
+  --data-urlencode "q=<name>"
 curl "https://gdeltcloud.com/api/v2/entities/{entity_id}" -H "Authorization: Bearer $GDELT_API_KEY"
 curl -G "https://gdeltcloud.com/api/v2/entities/{entity_id}/offices" -H "Authorization: Bearer $GDELT_API_KEY" \
   --data-urlencode "as_of=<yyyy-mm-dd>"

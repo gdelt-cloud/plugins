@@ -79,7 +79,7 @@ jq '.paths."/api/v2/events".get.parameters[] | {name, description}' openapi-v2.j
 ## The twelve rules
 
 **1. Resolve an entity once, then reuse the id.**
-`GET /api/v2/search?q=<name>&type=<person|organization|place|facility>&country_match=strict&limit=10`
+`GET /api/v2/search?q=<name>&type=<person|organization|place|facility>&limit=10` (add `country=<ISO3>&country_match=strict` when you know the country)
 returns lexical identity candidates (MCP `unified_entity_search`). Refine with `country`, `type`,
 and `holds_office=true` for people with published office evidence. Strict country matching uses
 known source association; `country_match=include_unknown` explicitly broadens it.
@@ -111,8 +111,8 @@ identifier from the candidate evidence, or mark that leg unavailable.
 **3. A `/summary` endpoint is close to its list sibling, but not identical.**
 Count before you list. `/events/summary` takes most of the list's filters — `days`,
 `date_start`/`date_end`, `entity`, `country_match`, `geo_precision_max` — but not the list-only
-`sort` and `cursor`, and its `search` counts a literal phrase or one named person or organisation
-instead of ranking by meaning. Descriptor-backed v2 endpoints reject an unknown parameter
+`sort` and `cursor`, and its `search` counts a case-insensitive substring (`port congestion` also
+counts `airport congestion`) or one named person or organisation instead of ranking by meaning. Descriptor-backed v2 endpoints reject an unknown parameter
 with `400 UNKNOWN_PARAM`; older compatibility surfaces may instead report it under
 `applied_filters.ignored`. Read the exact per-endpoint parameter set from `/reference/endpoints` or
 the OpenAPI spec through the docs MCP, and never interpret a result until every sent filter was

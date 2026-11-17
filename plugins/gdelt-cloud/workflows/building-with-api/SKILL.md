@@ -19,11 +19,11 @@ Choose by task scope and returned source availability, not name rank alone. A re
 For a daily watch, keep company relevance separate from arrival detection. Linked identity means a record refers to the company; it does not establish direct action or material impact. Preserve structured actor roles and their match basis. Where actors lack canonical IDs, a vetted exact name match remains provisional identity evidence. For a decision-changing claim, inspect returned original reporting and record the evidence for direct company involvement, incidental mention, or unresolved relevance. Do not promote an executive mention, high metric, or keyword match into company action. Unknown relevance stays reviewable.
 
 ## Ongoing recorded-time feed
-Use `get_activity` / `GET /api/v2/activity` for what became available since the last successful run, including late arrivals, substantive updates and removals. Events/Stories date searches answer occurrence/reporting questions and cannot substitute for this arrival clock. The example below uses an observed NVIDIA identity; resolve and review the user's identity, and choose the actual interval before executing it.
+Use `get_activity` / `GET /api/v2/activity` for what became available since the last successful run among entities, facilities, list entries, office holders, filings and relationships, including late arrivals, substantive updates and removals. Events and Stories are not in this feed today: `kind="event"` or `"story"` returns no rows, with incomplete coverage. Keep Events and Stories current by re-reading recent dates and replacing records by id (https://docs.gdeltcloud.com/data/as-of-and-latency#keep-a-copy-in-sync). The example below uses an observed NVIDIA identity; resolve and review the user's identity, and choose the actual interval before executing it.
 
 ```python
 get_activity(
-    entity="e_2af946de69c91484", kind="story", time_basis="recorded",
+    entity="e_2af946de69c91484", kind="filing", time_basis="recorded",
     recorded_start="2026-09-29T00:00:00Z",
     recorded_end="2026-09-30T00:00:00Z", limit=100, response_mode="full")
 ```
@@ -88,9 +88,17 @@ Completion belongs to that interval. An ongoing collector must explicitly open i
 Before accepting a page, use this completion receipt guard or equivalent. Its indexed cursor access is deliberate: `pagination.get("next_cursor")` silently turns a missing field into terminal null. Retain refused receipts as pending evidence. This guard does not replace scope/filter validation, row validation, hydration or durable storage.
 
 ```python
+SOURCE_FOR_KIND = {
+    "entity": "entities", "facility": "facilities", "list_entry": "list_entries",
+    "office_holder": "office_holders", "filing": "sec_filings",
+    "entity_relationship": "entity_relationships", "facility_observation": "facility_observations",
+    "facility_relationship": "facility_relationships",
+}
+
 def validate_activity_page(receipt, kind, previous_cursor=None):
-    if kind not in ("event", "story"):
-        raise ValueError("Choose an event or story stream")
+    source = SOURCE_FOR_KIND.get(kind)
+    if source is None:
+        raise ValueError("Choose a served kind; Events and Stories are re-read by date, not this feed")
     if not isinstance(receipt, dict) or receipt.get("success") is not True:
         raise ValueError("Successful API receipt required")
     page = receipt.get("pagination")
@@ -108,7 +116,6 @@ def validate_activity_page(receipt, kind, previous_cursor=None):
     if not isinstance(coverage, dict) or coverage.get("window_complete") is not True:
         raise ValueError("Positive window coverage required before page acceptance")
     sources = coverage.get("sources")
-    source = "events" if kind == "event" else "stories"
     if not isinstance(sources, list) or not any(
         isinstance(s, dict) and s.get("source") == source
         and s.get("kind") == kind and s.get("available") is True for s in sources

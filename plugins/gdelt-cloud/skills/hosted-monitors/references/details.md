@@ -17,12 +17,12 @@ memo and is a separate product.
 For a person, organization, or place, call the public resolver:
 
 ```http
-GET /api/v2/search?q=ASML&type=organization&country_match=strict&limit=10
+GET /api/v2/search?q=ASML&type=organization&limit=10
 ```
 
 The canonical candidate resolver is lexical. Use `q`, optional `type`, `country`, and
-`holds_office=true` for politicians with published office evidence. Send `country_match=strict`;
-`include_unknown` is an explicit broadening option. Country association does not interchangeably
+`holds_office=true` for politicians with published office evidence. With a known `country`, send
+`country_match=strict`; without one it changes nothing. `include_unknown` is an explicit broadening option. Country association does not interchangeably
 mean citizenship, headquarters or reporting location. Source-universe selection is advanced.
 
 Present candidates with name, type, match explanation, country evidence, sources and identifiers.
@@ -34,7 +34,7 @@ predicts whether future reporting will match.
 The MCP server exposes named tools. Use the advertised input schema:
 
 ```text
-unified_entity_search(q="ASML", type="organization", country_match="strict", limit=10)
+unified_entity_search(q="ASML", type="organization", limit=10)
 ```
 
 Do not choose the underlying `search_entities` tool for this workflow: that is the news-entity
@@ -286,15 +286,15 @@ application side effect. Retries keep the event id and body stable while timesta
 
 ### Candidate identity and country evidence
 
-Start identity lookup with `/api/v2/search?q=…&country_match=strict` (MCP `unified_entity_search`). Inspect the candidates and select the intended identity; never silently select an ambiguous first result. Reuse the returned entity ID in the relevant endpoint’s `entity=` parameter. `/api/v2/entities` discovers entities appearing in reporting within a date/geography/category scope; its legacy name search remains compatible.
+Start identity lookup with `/api/v2/search?q=…` (MCP `unified_entity_search`). Inspect the candidates and select the intended identity; never silently select an ambiguous first result. Reuse the returned entity ID in the relevant endpoint’s `entity=` parameter. `/api/v2/entities` discovers entities appearing in reporting within a date/geography/category scope; its legacy name search remains compatible.
 
 Strict country matching requires known source association. It does not equate office country, citizenship, headquarters or reporting location. Explicit `country_match=include_unknown` broadens to candidates without country evidence. Missing/failed coverage is unknown, not zero; withheld source keys are omitted. Facility candidates use `type=facility` and return `facility_id`, separate from owner identity and nearby Events.
 
 ### Query-backed topic matching
 
 For `subject_type=query` topic Monitors, use explicit `query_params.search_mode="lexical"`
-when the user intends a literal phrase. Events match served titles/summaries; Stories match served
-titles, case-insensitively, before pagination. Default semantic search is a bounded discovery
+when the user intends exact text. It matches a case-insensitive substring of served Event
+titles/summaries or Story titles, before pagination. Default semantic search is a bounded discovery
 pool; exhausting its cursors does not establish all matches. Query scheduling refuses bounded
 retrieval rather than storing a misleading complete checkpoint. Do not silently change a
 semantic request to lexical: explain the meaning change and retain the original
