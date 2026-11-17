@@ -77,17 +77,18 @@ Public v1 supports only `trigger: {"type":"new_matches"}`. Do not request `volum
 `material`, or entity `actor`; those are deferred compatibility values, not public write options.
 
 A query subject preserves an executed public request. Set `subject.type="query"`, an allowlisted
-`endpoint` (`/api/v2/events`, `/api/v2/stories`, `/api/v2/entities`, `/api/v2/activity`), and `params`
-containing supported filters. Do not combine query subjects with criteria filters. Preserve the
+`endpoint` (`/api/v2/events`, `/api/v2/stories`, `/api/v2/activity`, or
+`/api/v2/situations/{story_id}/editions`), and `params` containing supported filters. Do not combine query subjects with criteria filters. Preserve the
 original request and its discovery dates separately in `source_request`; they are provenance,
 not scheduled matching bounds. Execution owns its cursor and never reuses a discovery page.
 
-Situations, Countries and offices are not Monitor subjects. To watch a Situation, monitor what
-feeds it: an `entity` subject over its cast, or a query subject over `/api/v2/stories` or
-`/api/v2/events` carrying the same filters the Situation's discovery used. To watch a country's
-publication activity or office-holder record changes, use a query subject over `/api/v2/activity`
-with `time_basis=recorded` (and `kind=office_holder` for the roster). Say so when asked to "monitor
-this Situation" — the Situation itself is maintained continuously and is read, not subscribed to.
+To follow one Situation, use a query subject over `/api/v2/situations/{story_id}/editions` with
+`params.story_id` set to its `sit_…` UID; each new edition is a match. Countries and offices are not
+subjects: follow a country's Events or Stories with a `geography` subject or an `/api/v2/events` or
+`/api/v2/stories` query. Follow record changes (SEC filings, ownership, list entries, office holders,
+entity and facility records) with a query subject over `/api/v2/activity`, scoped by `entity` or by
+`target_type` with `target_ids`, usually with one `kind`. Activity Monitors refuse `kind=event` and
+`kind=story`; `/api/v2/entities` is not a Monitor endpoint.
 
 Query Monitors match newly committed qualifying publications since the previous successful
 checkpoint, including late arrivals with older reporting or occurrence dates. Hourly or daily
@@ -291,16 +292,16 @@ retrieval rather than storing a misleading complete checkpoint. Do not silently 
 semantic request to lexical: explain the meaning change and retain the original
 `source_request={"endpoint":"/api/v2/events","params":{...}}`.
 
-Entity and activity query matches also retain their own type and stable identity in results.
+Activity query matches retain their own type and stable identity in results.
 Unknown publication history cannot establish quiet days. Preview-only `history_days=30` produces
 setup history and cadence estimates; remove it before creating a Monitor and choose delivery
 explicitly. Inspect `executed_requests` and `setup_executed_requests` for the exact reads.
 
-Saving without scheduling: pass `enabled=false` to MCP `create_monitor` (REST body `enabled: false`). Inspect the saved Monitor, then explicitly enable with `set_monitor_enabled` only when requested. MCP query subjects default to paused when `enabled` is omitted; legacy subjects can activate automatically when a running slot is available. Preview never saves or delivers.
+Saving without scheduling: pass `enabled=false` to MCP `create_monitor` (REST body `enabled: false`). Inspect the saved Monitor, then explicitly enable with `set_monitor_enabled` only when requested. With `enabled` omitted, MCP and REST start the Monitor when a running slot is free. Preview never saves or delivers.
 
-For query-backed activity Monitors, read `evaluation.query_coverage`. Complete pagination of observed publication-journal records can notify even when `source_history_complete` is false. Explain the observed-publication scope; never describe it as exhaustive source intake. Failed or capped reads cannot establish completion. Historical estimates with partial source history cannot establish quiet days.
+For activity query Monitors, read each check's `query_coverage.note` (on Preview, `evaluation.query_coverage`). A check sends the record changes recorded in its window, each once; the note names sources that are published only in part, paused (also listed in the Monitor's `paused_sources`) or unreadable in that check. Never present a quiet check on those sources as proof that nothing changed.
 
-For ongoing activity query Monitors, explicitly set `time_basis: "recorded"` in query params. Explain that dates now follow journal availability, including late arrivals; keep the original executed request in `source_request`. Omission preserves publication-date behavior. Do not silently reinterpret an existing publication-date Monitor. Retain publication, recorded, and source dates in evidence.
+An activity query Monitor reads its window by recorded time, so `time_basis` need not be set. Keep the original executed request in `source_request`, and retain publication, recorded and source dates in evidence.
 
 ## Access after trial
 

@@ -1,6 +1,6 @@
 ---
 name: gdelt-cloud-hosted-monitors
-description: Preview, create, pause or inspect a hosted GDELT Cloud Monitor and its delivery or replay. Supports Event/Story questions and query Monitors over Events, Stories, Entities or activity. Explains watching Situation evidence, Country publications and office changes. Use for recurring monitoring, not a one-off answer or an analytical Brief.
+description: Preview, create, pause or inspect a hosted GDELT Cloud Monitor and its delivery or replay. Supports Event/Story questions and query Monitors over Events, Stories, record changes (activity) or a Situation's editions. Explains following a Situation, a Country's coverage and office changes. Use for recurring monitoring, not a one-off answer or an analytical Brief.
 ---
 
 # Hosted Monitors
