@@ -49,6 +49,14 @@ Choose exactly one subject:
 - `place`: latitude, longitude, and radius.
 - `geography`: countries, region, or continent; `admin1` requires exactly one country.
 - `topic`: semantic text belongs in `criteria.search`, not on the subject.
+- `category`: a taxonomy selection worldwide; it carries no fields and needs at least one
+  `criteria.family_filters` value.
+- `connected`: 1–25 selected companies or facilities as `target_type` (`entity` or `facility`) and
+  `target_ids`. `related_scope` defaults to `connected`, which adds a company's Exhibit 21 subsidiaries
+  and GLEIF consolidated children, or a facility's owners and their parents; `direct` follows the
+  selected targets only. It also delivers their record updates: SEC filings, ownership and
+  facility-registry changes.
+- `query`: a saved Events, Stories, Activity or Situation-editions request; see below.
 
 Entity coverage means a resolved entity appears in the Story coverage. A linked Event does **not**
 prove that entity acted in or was materially affected by the Event. Investigate after a trigger
