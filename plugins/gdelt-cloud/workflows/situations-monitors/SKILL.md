@@ -54,11 +54,12 @@ Its exact REST equivalent is `POST /api/v2/monitors/preview` with this JSON body
   "trigger": {"type": "new_matches"},
   "schedule": {"cadence": "daily", "timezone": "UTC", "daily_hour": 8},
   "delivery": {"email": false},
-  "history_days": 7
+  "history_days": 7,
+  "receipts": "summary"
 }
 ```
 
-The name and schedule are draft settings during Preview; they do not create scheduled work. `history_days` is Preview-only (7 or 30), and `enabled` is not a Preview field. Delivery is retained configuration, never a send. Read returned `query_window` and coverage for the historical scope rather than assuming the scheduled interval describes that history.
+The name and schedule are draft settings during Preview; they do not create scheduled work. `history_days` is Preview-only (7 or 30), and `enabled` is not a Preview field. The MCP asks for `"receipts": "summary"`: each receipt keeps its request and `row_count` without the page data; REST returns full receipts when the field is omitted. Delivery is retained configuration, never a send. Read returned `query_window` and coverage for the historical scope rather than assuming the scheduled interval describes that history.
 
 After explicit confirmation, the corresponding MCP creation saves paused:
 
@@ -108,7 +109,7 @@ For editable setup, use the advertised `preview_monitor` parameters, then call `
 
 For a watch of a named event type, inspect the current taxonomy and prefer its supported coded predicate when it answers the user's request. For example, transport disruptions occurring in France can use an Events query with Infrastructure → Transport Disruption and event-location matching, rather than inventing a broad semantic Events/Stories keyword sweep. Explain the selected records and geographic matching in readable language, and keep exact filter codes in advanced settings or a requested builder recipe. Broader reporting or actor-country coverage is a separate choice to offer when it serves the user's decision; do not silently broaden a location watch.
 
-Semantic text in a query Monitor is bounded relevance retrieval: a successful historical Preview does not establish that it can be saved or scheduled. Use structured filters when they represent the requested scope. If text is needed, explain and obtain the user's explicit choice of `search_mode=lexical`, which matches the text as a case-insensitive substring of served titles and summaries (`port congestion` also matches `airport congestion`) and can miss related wording. Never silently convert a multiword semantic request into a literal phrase or imply it is an OR over words. The form disables Save for a semantic text query and exposes Text matching for this choice. Transport Disruption includes aviation and shipping as well as road and rail; disclose that scope and offer human triage or a narrower supported predicate. No road/rail-only promise without an actual validated filter.
+Semantic text in a query Monitor is bounded relevance retrieval: a successful historical Preview does not establish that it can be saved or scheduled. Use structured filters when they represent the requested scope. If text is needed, explain and obtain the user's explicit choice of `search_mode=lexical`, which matches the phrase as whole words of served titles and summaries, ignoring case and accents (`port congestion` does not match `airport congestion`) and can miss related wording. Never silently convert a multiword semantic request into a literal phrase or imply it is an OR over words. The form disables Save for a semantic text query and exposes Text matching for this choice. Transport Disruption includes aviation and shipping as well as road and rail; disclose that scope and offer human triage or a narrower supported predicate. No road/rail-only promise without an actual validated filter.
 
 A successful creation requires the positive API receipt and returned Monitor identity. Disable duplicate submissions; an ambiguous timeout requires checking existing Monitors before another create attempt. Saving is not delivery, Preview history is not sent on first enablement, and a new-match Monitor is not an aggregate metric threshold alarm. Keep country/location/actor semantics and supported geographic filters consistent with the analysis being watched.
 

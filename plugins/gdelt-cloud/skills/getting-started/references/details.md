@@ -111,8 +111,9 @@ identifier from the candidate evidence, or mark that leg unavailable.
 **3. A `/summary` endpoint is close to its list sibling, but not identical.**
 Count before you list. `/events/summary` takes most of the list's filters — `days`,
 `date_start`/`date_end`, `entity`, `country_match`, `geo_precision_max` — but not the list-only
-`sort` and `cursor`, and its `search` counts a case-insensitive substring (`port congestion` also
-counts `airport congestion`) or one named person or organisation instead of ranking by meaning. Descriptor-backed v2 endpoints reject an unknown parameter
+`sort` and `cursor`, and its `search` counts the phrase as whole words, ignoring case and accents
+(`port congestion` does not count `airport congestion`), or one named person or organisation
+instead of ranking by meaning. Descriptor-backed v2 endpoints reject an unknown parameter
 with `400 UNKNOWN_PARAM`; older compatibility surfaces may instead report it under
 `applied_filters.ignored`. Read the exact per-endpoint parameter set from `/reference/endpoints` or
 the OpenAPI spec through the docs MCP, and never interpret a result until every sent filter was

@@ -116,7 +116,9 @@ returns a setup estimate with counts by type, active/quiet days, busiest day, re
 and notification batches at the selected cadence. Read the basis and completeness fields: old
 reporting dates are estimates of delivery activity, and missing history is not zero. Hourly estimates
 from date-only evidence are ranges. Exact query receipts appear in `executed_requests` and
-`setup_executed_requests`; copy them to reproduce the result.
+`setup_executed_requests`; copy them to reproduce the result. The MCP Preview asks for summary receipts:
+each keeps its request and `row_count` without the page data, and `setup_executed_requests_ref` names
+`executed_requests` when the setup read was the same walk.
 
 REST:
 
@@ -293,8 +295,8 @@ Strict country matching requires known source association. It does not equate of
 ### Query-backed topic matching
 
 For `subject_type=query` topic Monitors, use explicit `query_params.search_mode="lexical"`
-when the user intends exact text. It matches a case-insensitive substring of served Event
-titles/summaries or Story titles, before pagination. Default semantic search is a bounded discovery
+when the user intends exact text. It matches the phrase as whole words of served Event
+titles/summaries or Story titles, ignoring case and accents, before pagination. Default semantic search is a bounded discovery
 pool; exhausting its cursors does not establish all matches. Query scheduling refuses bounded
 retrieval rather than storing a misleading complete checkpoint. Do not silently change a
 semantic request to lexical: explain the meaning change and retain the original

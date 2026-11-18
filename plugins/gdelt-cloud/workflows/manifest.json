@@ -1,12 +1,12 @@
 {
-  "version": "2026.11.17.named.3",
+  "version": "2026.11.18.named.1",
   "source": "gdelt-cloud/gdelt-cloud-mcp/skills/named/workflows",
   "files": {
     "building-with-api/SKILL.md": "sha256:fa783d9682752c9901d11037637e2b314e21ebeecf9ff076d62014949627cc20",
     "counterparties-assets/SKILL.md": "sha256:ea21d5563bc4cd35cdc6be9ae1f9d14918b08e2b10d44b13ad9b9b529b8717a9",
-    "getting-started/SKILL.md": "sha256:8e6aa9c8849b4e362affd130a65a7565193a11fba601f97ecf2db08ba9bd35f6",
+    "getting-started/SKILL.md": "sha256:071cbdbe796bb60a93fed8c79ee1f345f02247e67e9d28a6bc51acb157553d9c",
     "news-country-research/SKILL.md": "sha256:0e866f616dd6b538d4f7fb8379f1b39df579b415c102cd40523440c69fef8541",
-    "situations-monitors/SKILL.md": "sha256:c7239f3751e60e97aba94fbe572d51b7e421b6b4597331044d1a03a046b279cc"
+    "situations-monitors/SKILL.md": "sha256:59e8fa3b8ba0b959264715ce0cad5dafbb33daf674b9add728593ab8f00e461a"
   },
   "tool_exposure": "named"
 }
