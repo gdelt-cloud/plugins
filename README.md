@@ -46,8 +46,11 @@ codex plugin add gdelt-cloud@gdelt-cloud
 alone and the plugin reads `not installed`, which looks identical to a broken install. This README
 used to show only the first line.
 
-Then `export GDELT_API_KEY=gdelt_sk_...` — Codex reads the bearer token from the environment rather
+Then `export GDELT_CLOUD_API_KEY=gdelt_sk_...` — Codex reads the bearer token from the environment rather
 than prompting, so export it in whatever shell profile Codex inherits before starting it.
+Before 0.10.0 the variable was `GDELT_API_KEY`. After updating, keep your existing key by adding
+`export GDELT_CLOUD_API_KEY="$GDELT_API_KEY"` below the old line in your shell profile, then restart
+Codex. Cursor asks for the renamed variable again.
 
 ### Just the docs, no account
 
@@ -96,7 +99,7 @@ cp -R /tmp/gdelt-cloud-plugins/plugins/gdelt-cloud/skills/* .claude/skills/
 cp -R /tmp/gdelt-cloud-plugins/plugins/gdelt-cloud/workflows .claude/
 
 # 2. key
-export GDELT_API_KEY=gdelt_sk_...
+export GDELT_CLOUD_API_KEY=gdelt_sk_...
 ```
 
 3. a project `.mcp.json`:
@@ -107,14 +110,14 @@ export GDELT_API_KEY=gdelt_sk_...
     "gdelt-cloud": {
       "type": "http",
       "url": "https://mcp.gdeltcloud.com/mcp",
-      "headers": { "Authorization": "Bearer ${GDELT_API_KEY}" }
+      "headers": { "Authorization": "Bearer ${GDELT_CLOUD_API_KEY}" }
     },
     "gdelt-cloud-docs": { "type": "http", "url": "https://docs.gdeltcloud.com/mcp" }
   }
 }
 ```
 
-**Use `${GDELT_API_KEY}`, not `${user_config.gdelt_api_key}`.** The `user_config` form is resolved by
+**Use `${GDELT_CLOUD_API_KEY}`, not `${user_config.gdelt_api_key}`.** The `user_config` form is resolved by
 the plugin system and by nothing else — in a hand-written `.mcp.json` it is passed through as a
 literal string and the server answers with an authentication error that says nothing about the real
 cause.
@@ -193,7 +196,7 @@ a Monitor webhook receiver, and end-to-end Monitor workflows:
 
 ## Links
 
-The data plugin's 0.9.2 release includes canonical workflow bundle
+The data plugin's 0.10.0 release includes canonical workflow bundle
 `2026.11.18.named.1`, exported from the monorepo MCP package. Eight existing skill names route
 to five packaged `workflows/` files. `python3 scripts/validate.py` checks their SHA-256 manifest,
 client manifests and packaged references. Client setup stays separate from shared workflows.
@@ -221,7 +224,7 @@ with no duplication. Only the manifests and the MCP config differ.
 
 Two differences worth knowing: Cursor declares user-supplied values through a JSON Schema under
 `variables` (Claude Code uses `userConfig`, Codex uses `bearer_token_env_var`), and it interpolates
-them as `${GDELT_API_KEY}`. Installation is through the Cursor dashboard under **Plugins** rather
+them as `${GDELT_CLOUD_API_KEY}`. Installation is through the Cursor dashboard under **Plugins** rather
 than a CLI command.
 
 ## Why the Claude manifests carry no `version`

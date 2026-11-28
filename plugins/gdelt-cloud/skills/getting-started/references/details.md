@@ -207,7 +207,7 @@ a month is whole.
 import os, httpx
 
 BASE = "https://gdeltcloud.com/api/v2"
-H = {"Authorization": f"Bearer {os.environ['GDELT_API_KEY']}"}
+H = {"Authorization": f"Bearer {os.environ['GDELT_CLOUD_API_KEY']}"}
 
 def read(client, url, params=None):
     response = client.get(url, params=params)

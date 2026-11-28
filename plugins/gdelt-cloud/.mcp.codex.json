@@ -2,7 +2,7 @@
   "mcpServers": {
     "gdelt-cloud": {
       "url": "https://mcp.gdeltcloud.com/mcp",
-      "bearer_token_env_var": "GDELT_API_KEY"
+      "bearer_token_env_var": "GDELT_CLOUD_API_KEY"
     },
     "gdelt-cloud-docs": {
       "url": "https://docs.gdeltcloud.com/mcp"

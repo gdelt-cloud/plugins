@@ -256,7 +256,7 @@ the API did.
 ## Four worked builds
 
 Each is the minimal call list. `{braces}` in a path and `<angle brackets>` in a value are
-placeholders filled from the previous step; `$GDELT_API_KEY` is the bearer token.
+placeholders filled from the previous step; `$GDELT_CLOUD_API_KEY` is the bearer token.
 
 ### 1. A query Monitor
 
@@ -264,11 +264,11 @@ Keep an executed activity request as a scheduled check, saved paused, then enabl
 
 ```bash
 # 1. resolve the subject and choose the candidate yourself
-curl -G "https://gdeltcloud.com/api/v2/search" -H "Authorization: Bearer $GDELT_API_KEY" \
+curl -G "https://gdeltcloud.com/api/v2/search" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   --data-urlencode "q=<name>"
 
 # 2. preview the standing question (1 QU, never delivers)
-curl -X POST "https://gdeltcloud.com/api/v2/monitors/preview" -H "Authorization: Bearer $GDELT_API_KEY" \
+curl -X POST "https://gdeltcloud.com/api/v2/monitors/preview" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   -H "Content-Type: application/json" -d '{
     "name": "Publication activity: <name>",
     "subject": { "type": "query", "endpoint": "/api/v2/activity",
@@ -291,13 +291,13 @@ observed journal can notify, but it is not exhaustive source intake.
 Four reads, one ISO-3 code, every number labelled with its clock.
 
 ```bash
-curl -G "https://gdeltcloud.com/api/v2/countries/{iso3}" -H "Authorization: Bearer $GDELT_API_KEY" \
+curl -G "https://gdeltcloud.com/api/v2/countries/{iso3}" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   --data-urlencode "basis=reporting" --data-urlencode "date_start=<yyyy-mm-dd>" --data-urlencode "date_end=<yyyy-mm-dd>"
-curl -G "https://gdeltcloud.com/api/v2/situations" -H "Authorization: Bearer $GDELT_API_KEY" \
+curl -G "https://gdeltcloud.com/api/v2/situations" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   --data-urlencode "country=<iso3>" --data-urlencode "date_start=<yyyy-mm-dd>" --data-urlencode "date_end=<yyyy-mm-dd>"
-curl -G "https://gdeltcloud.com/api/v2/offices" -H "Authorization: Bearer $GDELT_API_KEY" \
+curl -G "https://gdeltcloud.com/api/v2/offices" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   --data-urlencode "country=<iso3>" --data-urlencode "as_of=<yyyy-mm-dd>"
-curl -G "https://gdeltcloud.com/api/v2/facilities" -H "Authorization: Bearer $GDELT_API_KEY" \
+curl -G "https://gdeltcloud.com/api/v2/facilities" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   --data-urlencode "country=<iso3>" --data-urlencode "granularity=site"
 ```
 
@@ -312,9 +312,9 @@ them as sites or units, never as construction.
 Find the maintained Situation for an entity, then walk its Stories and Events independently.
 
 ```bash
-curl -G "https://gdeltcloud.com/api/v2/situations" -H "Authorization: Bearer $GDELT_API_KEY" \
+curl -G "https://gdeltcloud.com/api/v2/situations" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   --data-urlencode "entity=<entity_id>" --data-urlencode "date_start=<yyyy-mm-dd>" --data-urlencode "date_end=<yyyy-mm-dd>"
-curl -G "https://gdeltcloud.com/api/v2/situations/{situation_uid}" -H "Authorization: Bearer $GDELT_API_KEY" \
+curl -G "https://gdeltcloud.com/api/v2/situations/{situation_uid}" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   --data-urlencode "include=edges" --data-urlencode "limit=25"
 ```
 
@@ -336,15 +336,15 @@ stored membership; `walked` is an exploratory neighbourhood and not a Situation.
 Resolve once, then read every surface with the same id.
 
 ```bash
-curl -G "https://gdeltcloud.com/api/v2/search" -H "Authorization: Bearer $GDELT_API_KEY" \
+curl -G "https://gdeltcloud.com/api/v2/search" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   --data-urlencode "q=<name>"
-curl "https://gdeltcloud.com/api/v2/entities/{entity_id}" -H "Authorization: Bearer $GDELT_API_KEY"
-curl -G "https://gdeltcloud.com/api/v2/entities/{entity_id}/offices" -H "Authorization: Bearer $GDELT_API_KEY" \
+curl "https://gdeltcloud.com/api/v2/entities/{entity_id}" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY"
+curl -G "https://gdeltcloud.com/api/v2/entities/{entity_id}/offices" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   --data-urlencode "as_of=<yyyy-mm-dd>"
-curl -G "https://gdeltcloud.com/api/v2/activity" -H "Authorization: Bearer $GDELT_API_KEY" \
+curl -G "https://gdeltcloud.com/api/v2/activity" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   --data-urlencode "entity=<entity_id>" --data-urlencode "time_basis=recorded" \
   --data-urlencode "recorded_start=<iso-utc>" --data-urlencode "recorded_end=<iso-utc>"
-curl -G "https://gdeltcloud.com/api/v2/stories" -H "Authorization: Bearer $GDELT_API_KEY" \
+curl -G "https://gdeltcloud.com/api/v2/stories" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   --data-urlencode "entity=<entity_id>" --data-urlencode "date_start=<yyyy-mm-dd>" \
   --data-urlencode "date_end=<yyyy-mm-dd>" --data-urlencode "limit=100"
 ```

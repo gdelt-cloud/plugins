@@ -1,6 +1,6 @@
 {
   "name": "gdelt-cloud",
-  "version": "0.9.2",
+  "version": "0.10.0",
   "description": "Coded global events, clustered news stories, resolved entities, physical assets, filings and government exposure \u2014 plus shared skills for API integration, hosted monitoring and risk workflows.",
   "author": {
     "name": "GDELT Cloud",
@@ -24,10 +24,10 @@
   "variables": {
     "type": "object",
     "required": [
-      "GDELT_API_KEY"
+      "GDELT_CLOUD_API_KEY"
     ],
     "properties": {
-      "GDELT_API_KEY": {
+      "GDELT_CLOUD_API_KEY": {
         "type": "string",
         "title": "GDELT Cloud API key",
         "description": "Starts with gdelt_sk_. Create one free at https://gdeltcloud.com/api-keys \u2014 inspect current capabilities and limits for your plan.",
