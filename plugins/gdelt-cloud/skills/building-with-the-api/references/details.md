@@ -88,8 +88,8 @@ Read errors, coverage, truncation and any returned note before interpreting an e
 
 ## 3. `/summary` counts a literal `search` — bucket meaning-based results client-side
 
-On `/events/summary`, `search` counts Events that contain the phrase literally, or the rows of one
-named person or organisation; it does not rank by meaning. The list endpoint's `search` ranks a
+On `/events/summary`, `search` counts Events that contain the phrase as whole words, or the rows of
+one named person or organisation; it does not rank by meaning. The list endpoint's `search` ranks a
 bounded candidate pool, and an aggregate over a pool is not an aggregate over the corpus, so plan for
 it: **there is no server-side time series for a meaning-based query.** Walk the bounded candidate
 list and bucket it in your own code, explicitly labeling it as retrieval coverage, not population counts.
@@ -130,8 +130,7 @@ call instead of a walk.
 - An event card's key is **`id`**. `event_id` is the name of the PATH parameter
   (`/events/{event_id}/stories`), not a field on the card. `e["event_id"]` raises `KeyError`.
 - `id` identifies an **Event record**, not a real-world incident. Group on `incident.uid` to count
-  incidents, and pass `incident_resolution=llm,self` to restrict to the rows where that grouping was
-  actually adjudicated — coverage is partial by design.
+  incidents.
 - `subcategory` is the **filter value** (`"EC04"`, or an ACLED sub-event type like
   `"Peaceful protest"`). `subcategory_label` is the human name (`"Trade Policy Action"`). Display the
   label; filter on the code. The same split applies to `group_by=subcategory` buckets: `key` is what

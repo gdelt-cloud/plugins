@@ -18,20 +18,17 @@ from clustered news stories, into a CAMEO+ / ACLED-aligned taxonomy; entities ar
 identity spine across news, SEC filings, sanctions lists and asset registries; and every number
 traces back to the articles behind it.
 
-## Orient yourself first — six nouns and one spine
+## Orient yourself first — seven nouns
 
-Everything in the API is built from six nouns, and they compose in one direction:
-
-**Article → Story → Event**, with **Entity**, **Facility** and **Metric** hanging off them.
-
-- **Article** — one news item from one publisher. Evidence, not a claim.
-- **Story** — a cluster of articles covering the same development. Deduplicated by embedding
-  retrieval plus an LLM that adjudicates every candidate pair.
-- **Event** — one discrete coded thing that happened or was said, with a date, a place, actors and
-  metrics. One Story can yield several Events. This is the claim we stand behind.
-- **Entity** — a resolved person, organization or place, stable across sources.
-- **Facility** — a physical asset: plant, mine, port, pipeline, data centre.
-- **Metric** — a number scored onto an Event by a published rubric.
+| Noun | What it is | Call it when |
+| --- | --- | --- |
+| **Story** | One real-world development: its articles, place, entities and coded Events. | You want what happened. `/api/v2/stories` is the incident list. |
+| **Event** | One coded action: who did what to whom, where and when, with actors and metrics. | You need actors, a taxonomy code, conflict deaths or metrics. |
+| **Entity** | A company, person, other organization or place, with one ID across sources. | The question names someone: resolve it, then pass `entity=`. |
+| **Situation** | The Stories and Events about one occurrence and what followed. | You want an ongoing thread. |
+| **Country** | One country's reporting, fundamentals and physical sites. | The question is about a country. |
+| **Facility** | A physical site and its owners. | The question is about a site or what a company owns. |
+| **Monitor** | A saved question that runs on a schedule. | You will ask the same question again. |
 
 **Two surfaces.** The **Core API** is events, stories and entities — the coded news layer described
 above. The **Open Feeds** are independent public datasets loaded on the same identity spine so you
@@ -43,7 +40,7 @@ AI compute. The join key is the entity id, which is why rule 1 below matters mor
 while after they end — end a window yesterday if you need day-over-day stability. Every Events and
 Stories response says what it covers: `meta.query_window` is the dates actually served, and
 `meta.coverage` says whether every date is complete (`window_complete`) and which are not available
-yet (`missing_dates`, `awaiting_dates`), never counting them as zero. See `/concepts#how-fresh-is-it`.
+yet (`missing_dates`, `awaiting_dates`), never counting them as zero. See `/concepts#conventions`.
 
 **Where the values live.** Never hardcode a value list from an example. Every vocabulary the API
 validates against is published at `/reference/enums`, and each is labelled **closed** (fixed — safe
@@ -153,10 +150,6 @@ rather than pages of JSON, see "Bulk downloads" below.
 An event's `id` identifies a CODED STORY. One real-world incident covered by two story clusters is
 coded twice, so counting rows over-counts incidents and summing `fatalities` double-counts the dead.
 Every event card carries an `incident` block: group or count on `incident.uid` instead of `id`.
-Adjudication is partial by design — a minority of events on any given day, because only events
-that were CANDIDATES for a duplicate are ever compared — so pass `incident_resolution=llm,self`
-when you need the subset where `incident.uid` is a trustworthy grouping key. Do not plan around a
-fixed share; count `incident_resolution` yourself over your own window if the ratio matters.
 **Always read `incident.resolution` before trusting it** — `llm` means a judge confirmed a duplicate
 and `uid` names the survivor; `self` means a judge looked and found none; `unadjudicated` means
 nothing ever compared this event to anything and `uid` is a fallback, not a verdict. `unadjudicated`

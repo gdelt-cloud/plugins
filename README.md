@@ -167,7 +167,7 @@ The account actions are ordinary links: [Create account](https://gdeltcloud.com/
 |---|---|
 | `getting-started` | The rules that decide whether a call is correct, identity resolution first, and where plan terms live. Short onboarding entrypoint with optional conventions and MCP reference. |
 | `core-api` | Maps a plain-English ask onto the right endpoint — Events, Stories, Situations, Countries, activity, offices — and the minimal correct call |
-| `building-with-the-api` | Writing CODE against it: paging to the end, truncated vs empty, caching, cadence — plus first principles and four worked builds |
+| `building-with-the-api` | Writing CODE against it: paging, truncated vs empty, caching, cadence — plus first principles and four worked builds |
 | `hosted-monitors` | Resolve → preview → create → inspect: Event/Story Monitors and query Monitors over Events, Stories, record changes or a Situation's editions, signed webhooks, exact replay |
 | `war-risk-underwriting` | Chokepoint and route monitors, political-violence exposure, marine war-risk briefs |
 | `counterparty-exposure` | Company → hierarchy → assets → news → filings → government exposure |
@@ -197,7 +197,7 @@ a Monitor webhook receiver, and end-to-end Monitor workflows:
 ## Links
 
 The data plugin's 0.10.0 release includes canonical workflow bundle
-`2026.11.18.named.1`, exported from the monorepo MCP package. Eight existing skill names route
+`2026.11.29.named.1`, exported from the monorepo MCP package. Eight existing skill names route
 to five packaged `workflows/` files. `python3 scripts/validate.py` checks their SHA-256 manifest,
 client manifests and packaged references. Client setup stays separate from shared workflows.
 Update or reinstall an existing coding plugin and restart the session to receive the release.

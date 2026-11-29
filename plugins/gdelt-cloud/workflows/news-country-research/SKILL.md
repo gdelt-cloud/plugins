@@ -11,7 +11,7 @@ metadata:
 Use the named country operations; optional `get_data_catalog(domain="gdelt_cloud", section="countries")` explains related choices. Use `get_countries` to identify available context and `get_country` for one country. Add `summarize_events` for counts/trends, or a bounded `search_events`/`search_stories` query for evidence. REST: `/api/v2/countries`, `/api/v2/countries/{iso3}`, `/api/v2/events/summary`, `/api/v2/events`, `/api/v2/stories`. Use the exact discovered date/filter names for each operation. Native macro series belong to `macro`; source-specific structural data must keep vintage, unit and attribution.
 
 ## News and narrative
-Use Events for incidents and analytical aggregation, Stories for clustered narratives, article endpoints for reporting. Begin with the smallest scope implied by the question. A headline overview rarely needs every source or a cross-domain sweep. Fetch known records directly when their schema is already understood.
+Use Stories for what happened (the incident list), Events for actors, taxonomy, metrics and aggregation, and article endpoints for reporting. Begin with the smallest scope implied by the question. A headline overview rarely needs every source or a cross-domain sweep. Fetch known records directly when their schema is already understood.
 
 ```python
 search_events(
