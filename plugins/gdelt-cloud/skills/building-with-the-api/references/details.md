@@ -135,6 +135,11 @@ call instead of a walk.
   `"Peaceful protest"`). `subcategory_label` is the human name (`"Trade Policy Action"`). Display the
   label; filter on the code. The same split applies to `group_by=subcategory` buckets: `key` is what
   you send back, `label` is what you show.
+- An **official identifier** works wherever an entity id does: `cik:1321655`, `ticker:PLTR`,
+  `lei:549300UVN46B3BBDHO85` (the full prefix list is on the `entity_id` parameter). It resolves only
+  through what a registry states: `404` when no registry holds it, `409` with the candidates when
+  several entities do. Never pick a 409 candidate for the user. `meta.identifier_resolution` shows
+  the chain; store the resolved `entity_id`, not the handle.
 
 ## 5. Caching and cadence
 
@@ -157,6 +162,8 @@ Read current costs from `/api/v2/meta/query-units`, endpoint capabilities and `x
 Different operations and transports can have different costs. Use larger supported pages for
 exports, small samples for conversation, and summaries instead of counting a long list.
 Budget calls per subject and refresh interval; stop on quota exhaustion rather than retrying.
+On `/api/v2/entities/{entity_id}`, each block named in `include` is priced on its own: ask only for
+the blocks you use, and read `x-quota-cost`.
 
 ## 7. What will change under you, and how to check it
 
@@ -332,7 +339,17 @@ stored membership; `walked` is an exploratory neighbourhood and not a Situation.
 
 ### 4. An entity dossier
 
-Resolve once, then read every surface with the same id.
+Resolve once, then read every surface with the same id. For a company, one call carries the
+registry records you need: `include` adds blocks under `data.blocks`, each with its own `status`, and
+every list in a block is `{total, items, next}`, where `next` is the route for the rest of that list.
+
+```bash
+curl "https://gdeltcloud.com/api/v2/entities/ticker:PLTR?include=filings,relationships&include_limit=10" \
+  -H "Authorization: Bearer $GDELT_CLOUD_API_KEY"
+```
+
+Read `status` before a block's lists: `timeout` and `unavailable` are failed reads, never "none".
+The other surfaces below answer different questions.
 
 ```bash
 curl -G "https://gdeltcloud.com/api/v2/search" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
