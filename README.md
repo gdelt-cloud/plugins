@@ -149,10 +149,11 @@ uses a bounded submission-time snapshot; it is not a live sync of this repositor
 - “Preview a supplier Monitor; do not save or enable it yet.”
 - “Build a paginated REST client that preserves missing-date and quota errors.”
 
-Read [MCP workflows](plugins/gdelt-cloud/skills/getting-started/references/mcp-workflows.md)
-for all 14 data domains, optional discovery, writes, errors and text-only fallback. Call named
-operations directly using their advertised schemas. Free `get_data_catalog`,
-`get_event_taxonomy` and `get_parameter_options` provide orientation and unfamiliar accepted choices. Tool annotations
+Read the [getting-started workflow](plugins/gdelt-cloud/workflows/getting-started/SKILL.md),
+which routes to the four task workflows and covers optional discovery, writes and text-only
+fallback. Call named operations directly using their advertised schemas. The free `get_data_catalog`
+lists the data domains your connection serves; with `get_event_taxonomy` and `get_parameter_options`
+it gives orientation and unfamiliar accepted choices. Tool annotations
 distinguish reads from mutations; confirm Monitor/Situation changes before execution. The
 docs-only product exposes no data-server writes.
 The same connected tool may be gated by account/workspace entitlement; visibility is not access.
@@ -196,8 +197,8 @@ a Monitor webhook receiver, and end-to-end Monitor workflows:
 
 ## Links
 
-The data plugin's 0.11.0 release includes canonical workflow bundle
-`2026.12.01.named.1`, exported from the monorepo MCP package. Eight existing skill names route
+The data plugin's 0.11.1 release includes canonical workflow bundle
+`2026.12.02.named.1`, exported from the monorepo MCP package. Eight existing skill names route
 to five packaged `workflows/` files. `python3 scripts/validate.py` checks their SHA-256 manifest,
 client manifests and packaged references. Client setup stays separate from shared workflows.
 Update or reinstall an existing coding plugin and restart the session to receive the release.

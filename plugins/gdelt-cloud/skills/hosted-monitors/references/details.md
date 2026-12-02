@@ -79,7 +79,7 @@ for current accepted values instead of inventing a category. `criteria.search` i
 matching and may refine any subject. Omit `criteria.search` entirely for broad structured-subject
 coverage with no semantic refinement; do not send an empty string. Geography belongs either to a
 geography subject or to criteria for another subject, never both. Duplicate event rows are not a
-public Monitor option; the service evaluates its adjudicated incident view automatically.
+public Monitor option; the service removes confirmed duplicates automatically.
 
 Public v1 supports only `trigger: {"type":"new_matches"}`. Do not request `volume_spike`, entity
 `material`, or entity `actor`; those are deferred compatibility values, not public write options.
@@ -98,9 +98,9 @@ entity and facility records) with a query subject over `/api/v2/activity`, scope
 `target_type` with `target_ids`, usually with one `kind`. Activity Monitors refuse `kind=event` and
 `kind=story`; `/api/v2/entities` is not a Monitor endpoint.
 
-Query Monitors match newly committed qualifying publications since the previous successful
-checkpoint, including late arrivals with older reporting or occurrence dates. Hourly or daily
-cadence controls execution and delivery. First enablement establishes the starting checkpoint
+Event and Story Monitors read by reporting date: a daily check reads the day that just closed and
+an hourly check the hour that just closed, with no gap and no overlap between windows. Only
+activity Monitors read by recorded time. Hourly or daily cadence controls execution and delivery. First enablement establishes the starting checkpoint
 without delivering historical preview matches. An interrupted run resumes its same interval and
 advances only after complete, deduplicated paging. Preview history never controls this interval.
 
@@ -313,10 +313,11 @@ For activity query Monitors, read each check's `query_coverage.note` (on Preview
 
 An activity query Monitor reads its window by recorded time, so `time_basis` need not be set. Keep the original executed request in `source_request`, and retain publication, recorded and source dates in evidence.
 
-## Access after trial
+## Access and plans
 
-The trial lasts seven days with one optional seven-day extension. After an expired Free trial,
-signed-in browsing still uses QU, including Atlas and Explore, but REST keys, OAuth/MCP,
-Monitor execution and exports require a subscription. Saved keys and Monitor configurations
-remain; execution pauses. Do not work around a subscription response using another transport,
-headers, or a scheduled client loop. Unknown entitlement status is a retryable service error.
+What each plan includes is on https://gdeltcloud.com/pricing. A REST key or an MCP connection that
+answers `403 PROGRAMMATIC_ACCESS_DENIED` is a plan state, not a broken key: read
+`details.reason` (for example `starter_credit_exhausted`, when the one-time Free starter credit is
+spent) and stop retrying. Saved keys and Monitor configurations remain. Do not work around the
+response with another transport, headers, or a scheduled client loop. Unknown entitlement status
+is a retryable service error.

@@ -84,7 +84,8 @@ Inspect match explanations and country evidence, then select the intended candid
 returned `entity_id` (`e_…`, `wiki:…` or `llm:…`) for endpoints that accept that identifier space.
 Facilities retain a separate `facility_id`; unlinked source records have no entity ID to reuse.
 Never select a candidate just because it ranks first or resolve the same bare name separately
-on several endpoints.
+on several endpoints. When you already hold a CIK, ticker, LEI or other official identifier, skip
+the search: see rule 2.
 
 **Use the destination endpoint's documented identifier parameter.** `entity` is the recommended
 spelling on the reporting and record endpoints that declare it. Some aggregate contracts use a
@@ -92,18 +93,24 @@ plural canonical parameter: `/share-of-voice` declares `entities`, with singular
 aliases. Read `/reference/parameters#identifier-parameters` and `applied_filters` rather than
 assuming a parameter or a multi-ID format transfers unchanged to another endpoint.
 
-**2. Identifier spaces are not interchangeable, and the wrong one returns an empty 200.**
-A spine `e_…` id, a news `wiki:…` id, a GEM entity id, a CIK, an LEI and a SAM.gov UEI are
-different things, and the set each endpoint accepts differs by endpoint. `/gov/fara` takes `e_…`
-alone. `/gov/awards` also takes `cik:` and rejects bare names. `/exposure` also takes `llm:`.
-`/energy/assets` has an `owner_entity_id` that is a **GEM** id, while `/facilities` uses that same
-spelling for a spine alias. Check the identifier table in
-`/reference/parameters#identifier-parameters` before chaining two endpoints.
+**2. An official identifier is an entity id. Read 404 and 409 as answers.**
+`cik:`, `lei:`, `isin:`, `ticker:`, `wikidata:`, `uei:` and `gem:` work wherever an entity id
+does: as the id in `/api/v2/entities/{entity_id}`, and in `entity=` on Events, Stories and the
+record endpoints. `GET /api/v2/entities/cik:1045810` needs no search first. An identifier resolves
+only through what a registry states, never by name:
 
-Reuse the exact selected identifier for each endpoint that documents support for its space.
-A returned terminal `e_…` is useful across many sources, but never invent one for a `wiki:…` or
-`llm:…` candidate. A source-specific leg may require a CIK, GEM owner ID or LEI; use its documented
-identifier from the candidate evidence, or mark that leg unavailable.
+| Response | Meaning | Do |
+| --- | --- | --- |
+| `404 ENTITY_IDENTIFIER_NOT_FOUND` | No entity holds it. | For a subsidiary LEI, `details.resolution.nearest` may name the group; otherwise search by name. |
+| `409 ENTITY_IDENTIFIER_AMBIGUOUS` | Several entities hold it. | Show `details.candidates` and let the user choose. Never pick one. |
+| `400 INVALID_ENTITY_IDENTIFIER` | The value has the wrong shape. | Fix it from `details.example`. |
+| `503 ENTITY_IDENTIFIER_UNAVAILABLE` | The lookup could not be read. | Retry; it does not mean unknown. |
+
+`meta.identifier_resolution` shows the chain that resolved it. Then reuse the returned id: a
+terminal `e_…` works across sources, but never invent one for a `wiki:…` or `llm:…` candidate.
+Facilities keep their own `facility_id`, and `/energy/assets` takes a GEM owner id in
+`owner_entity_id`. For a parameter other than `entity`, check
+`/reference/parameters#identifier-parameters`.
 
 **3. A `/summary` endpoint is close to its list sibling, but not identical.**
 Count before you list. `/events/summary` takes most of the list's filters — `days`,
@@ -150,10 +157,10 @@ rather than pages of JSON, see "Bulk downloads" below.
 An event's `id` identifies a CODED STORY. One real-world incident covered by two story clusters is
 coded twice, so counting rows over-counts incidents and summing `fatalities` double-counts the dead.
 Every event card carries an `incident` block: group or count on `incident.uid` instead of `id`.
-**Always read `incident.resolution` before trusting it** — `llm` means a judge confirmed a duplicate
-and `uid` names the survivor; `self` means a judge looked and found none; `unadjudicated` means
-nothing ever compared this event to anything and `uid` is a fallback, not a verdict. `unadjudicated`
-is the honest majority: only events that were candidates for a duplicate are ever adjudicated.
+**Always read `incident.resolution` before trusting it** — `llm` means the event was confirmed as a
+duplicate and `uid` names the survivor; `self` means it was checked and found unique;
+`unadjudicated` means it was never checked and `uid` is a fallback, not a verdict. Most events are
+`unadjudicated`, so a count of distinct `incident.uid` can still over-count incidents.
 Merged and withdrawn records do not necessarily stay retrievable at their old IDs. A detail read
 can return `404 EVENT_MERGED` or `404 STORY_MERGED`; follow the successor ID when the body supplies
 one. `404 EVENT_WITHDRAWN` has no single live successor, so re-query the list endpoint for the
@@ -268,5 +275,5 @@ views. Open linked evidence in new tabs while retaining the selected dates and t
 
 What each plan includes is on https://gdeltcloud.com/pricing. A key that answers
 `403 PROGRAMMATIC_ACCESS_DENIED` is a plan state, not a broken key: read `code` and stop retrying.
-Paid subscribers and active trials can create shared Situations for 5 QU; canonical reuse costs
-0 QU and retries reuse the original idempotency key. See the core API skill before this write.
+Creating a shared Situation is a charged write: read its price from
+`GET /api/v2/meta/query-units`, and reuse the original idempotency key on a retry. See the core API skill before this write.

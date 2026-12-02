@@ -205,16 +205,16 @@ section 2's advice to end a comparison window yesterday matters more than any ve
 
 `POST /api/v2/situations` accepts a Story or Event seed and requires `Idempotency-Key` for admitted
 work. Persist the key before sending, reuse it with the same body after timeout, and retain the
-returned canonical UID. Admitted work costs 5 QU; canonical reuse costs 0. Failed work releases
-its quota reservation. Event ambiguity is a 409 requiring explicit supporting Story selection.
+returned canonical UID. Read the price from `GET /api/v2/meta/query-units`; reusing an existing
+canonical Situation is not charged again. Failed work releases its quota reservation. Event ambiguity is a 409 requiring explicit supporting Story selection.
 Do not infer successful completion from a connection drop or start another charged attempt.
 
-Query Monitors persist filters plus original discovery provenance. Scheduled matching is a
-half-open interval of newly committed publication evidence since the previous complete checkpoint,
-not a rolling reporting-date window. First enablement starts without delivering preview history;
-7/30-day previews are separate. Late arrivals retain their original occurrence/reporting dates.
-Continue incomplete pagination within the original interval, deduplicate by stable identity, and
-advance the checkpoint only after the whole interval has been processed.
+Query Monitors persist filters plus original discovery provenance. Event and Story Monitors read
+by reporting date: a daily check reads the day that just closed, an hourly check the hour that just
+closed, and consecutive windows meet with no gap and no overlap. Only activity Monitors read by
+recorded time. First enablement starts without delivering preview history; 7/30-day previews are
+separate. Continue incomplete pagination within the original interval, deduplicate by stable
+identity, and advance the checkpoint only after the whole interval has been processed.
 
 ## Build anything: first principles
 
@@ -349,20 +349,20 @@ curl "https://gdeltcloud.com/api/v2/entities/ticker:PLTR?include=filings,relatio
 ```
 
 Read `status` before a block's lists: `timeout` and `unavailable` are failed reads, never "none".
-The other surfaces below answer different questions.
+For a person, the same call takes `include=offices`. If you only have a name, resolve it once with
+`/api/v2/search?q=<name>` first; if you have a CIK, ticker or LEI, pass it as the id as above.
+
+The entity call returns at most 25 linked Stories and Events (`limit`) and does not page them. For
+the full set, and for record changes, page the list endpoints with the same id:
 
 ```bash
-curl -G "https://gdeltcloud.com/api/v2/search" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
-  --data-urlencode "q=<name>"
-curl "https://gdeltcloud.com/api/v2/entities/{entity_id}" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY"
-curl -G "https://gdeltcloud.com/api/v2/entities/{entity_id}/offices" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
-  --data-urlencode "as_of=<yyyy-mm-dd>"
-curl -G "https://gdeltcloud.com/api/v2/activity" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
-  --data-urlencode "entity=<entity_id>" --data-urlencode "time_basis=recorded" \
-  --data-urlencode "recorded_start=<iso-utc>" --data-urlencode "recorded_end=<iso-utc>"
 curl -G "https://gdeltcloud.com/api/v2/stories" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
   --data-urlencode "entity=<entity_id>" --data-urlencode "date_start=<yyyy-mm-dd>" \
   --data-urlencode "date_end=<yyyy-mm-dd>" --data-urlencode "limit=100"
+# then send pagination.next_cursor back as cursor until it is null
+curl -G "https://gdeltcloud.com/api/v2/activity" -H "Authorization: Bearer $GDELT_CLOUD_API_KEY" \
+  --data-urlencode "entity=<entity_id>" --data-urlencode "time_basis=recorded" \
+  --data-urlencode "recorded_start=<iso-utc>" --data-urlencode "recorded_end=<iso-utc>"
 ```
 
 Offices, activity and Stories answer different questions — an office held, a record that arrived, a

@@ -9,7 +9,7 @@ metadata:
 
 Use the API as the product contract. Discover exact filters and bounded responses, then implement through documented /api/v2 endpoints. Do not query warehouse SQL, copy raw CAMEO filters, or invent URL parameters. Read getting started (`skill://getting-started/SKILL.md`) for evidence and response modes.
 
-The canonical REST origin is **https://gdeltcloud.com**: for example, `GET https://gdeltcloud.com/api/v2/activity`, with `Authorization: Bearer $GDELT_API_KEY`. Use that exact origin in runnable examples. The MCP connection URL is a different interface; do not infer an API subdomain from the product name.
+The canonical REST origin is **https://gdeltcloud.com**: for example, `GET https://gdeltcloud.com/api/v2/activity`, with `Authorization: Bearer $GDELT_CLOUD_API_KEY`. Use that exact origin in runnable examples. The MCP connection URL is a different interface; do not infer an API subdomain from the product name.
 
 ## Company watch application
 Resolve a company with `unified_entity_search`; inspect candidates rather than picking a similarly named company. Use returned IDs with Events/Stories or documented entity context. Use the advertised operation schema; optional parameter options can clarify unfamiliar choices. Add filings or asset records only if the task requires them. REST: `/api/v2/search`, `/api/v2/events`, `/api/v2/stories`; use the API's accepted entity ID space. A name mention alone is not an exposure relationship. Monitoring is an explicit optional next step, never silently created.
