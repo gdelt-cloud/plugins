@@ -1,15 +1,44 @@
 ---
-name: situations-monitors
-description: Explore or create Situations and preview or manage Monitors, with explicit state-change boundaries.
+name: monitor-anything
+description: "Watch a place, an event type, a semantic topic, a list of targets or an entity at maximum recall, as a one-off sweep, a feed that misses and repeats nothing, or a hosted Monitor with email or webhook delivery."
 metadata:
   tool_exposure: named
 ---
 
-# Situations Monitors
+# Monitor Anything
 
-Situations organize persistent topics and linked evidence; Monitors save repeatable detection rules and delivery settings. Call the named Situation or Monitor operation directly; optional `get_data_catalog(domain="gdelt_cloud", section="situations")` or section `monitors` explains related operations when needed. Search existing Situations before considering creation; a user asking for a one-time answer does not authorize a saved object.
+Watching something is what most users come for. In the 30 days to 2026-12-03, most programmatic users, free and paid, polled a filtered Events or Stories list on a schedule, and few used hosted Monitors. The hand-built polls leaked: one significance-sorted page over a fixed `days=` window, re-read every 15 minutes to 24 hours, reads most rows again each time and drops matches when the window holds more than a page. Do it this way instead.
 
-## Minimal workflow
+## Say what to watch
+| Watch | Filters on `search_stories` / `search_events` | Hosted Monitor subject |
+|---|---|---|
+| A country, region or admin area | `country` (ISO-3 such as `SDN`; names accepted, do not mix in ISO-2), `country_match="location"` for what happened inside it, `region`, `admin1` | `geography` |
+| A place and radius, or a box | Events: `near="lat,lon"` with `radius_km`; Stories and Events: `bbox` | `place` |
+| An event type anywhere | `category`: Conflict types (`Battles`, `Protests`, …) and CAMEO+ domains (`INFRASTRUCTURE`, …), OR'd; `subcategory` codes from `get_event_taxonomy`; Stories also take `story_category` | `category` |
+| A semantic topic | `search` with one concept per call, beside structured filters | `topic` |
+| An entity | resolve with `unified_entity_search`, then `entity` (`skill://entity-everything/SKILL.md`) | `connected` (or `entity`) |
+| A list of targets | `entity` with a list of resolved ids; facilities through `skill://facilities-and-assets/SKILL.md` | `connected` with `target_type` and `target_ids` |
+| A request you already use | its filters | `query` with `query_endpoint` and `query_params` |
+
+- `search` matches by meaning. Write one concept per call ("drone strikes on energy infrastructure"), not a list of keywords; `OR` is not an operator, and `search_mode` is ignored. Several topics are several calls, or several Monitors.
+- Prefer a taxonomy filter to a keyword search when the ask names a kind of event: `category=["Protests"]` finds protests that never use the word.
+- A Monitor or a feed reads coded records. It is not an agent that researches the open web.
+
+## Maximum recall
+EventBench (release 2026.11.2, https://gdeltcloud.com/benchmarks/events) measured monitoring-style questions ("what happened in this country this week?"): GDELT Cloud found 63% of the pooled armed-conflict incidents against 26% for the best AI web search, and 93% of news events against 72%. To get that recall:
+- Read Stories and Events together: Stories carry most of what happened; Events add the coded type, place and deaths (`has_fatalities=true` for lethal incidents).
+- Start with the first page of each, `country_match="location"` for a place; page further only when the question needs every record.
+- Web search found incidents GDELT Cloud missed, notably in Myanmar and Ethiopia: corroborate there with `supporting_web_search`.
+- Cite returned links and EventBench with its release number, never as a property of one answer.
+
+## A feed that misses nothing and repeats nothing
+1. **Hosted Monitor**, best for a person: it checks on its cadence (`hourly` or `daily`) and delivers by email or webhook, so nothing needs polling. Read results with `list_monitor_runs` and `get_monitor_run_matches` once per run, not every hour.
+2. **Recorded interval**, best for a program: `recorded_start` returns records first published since your last run, late reports of older events included; page to the end, then resume from `meta.recorded_through` (`skill://time-and-pages/SKILL.md`). A retryable 503 means retry the same interval, never advance.
+3. **Occurrence-date windows**, as a fallback: the period since the last run plus one day back for late reports, `sort="recent"`, every page, drop ids already seen.
+
+Budget: a starter credit is one-time and plans cap requests per minute. A 15-minute poll of a 3-day window costs 288 calls a day and re-reads almost everything; a recorded interval or a Monitor reads each record once.
+
+## Hosted Monitors: preview, review, save
 Read `search_situations`/`get_situation` and linked Stories/Events for an existing topic. To propose monitoring, inspect `preview_monitor` and preview the user's actual filters with `preview_monitor`; preview creates nothing but is metered. Report evidence, coverage and estimated matches. Only an authorized save/update/delete or test delivery uses the corresponding named mutation. Do not send a test webhook as an implicit preview.
 
 REST: `/api/v2/situations`, `/api/v2/situations/{story_id}` and linked evidence endpoints; `/api/v2/monitors/preview` for preview and documented `/api/v2/monitors` operations for persistence. Discover required configuration and supported destinations before presenting a concrete save. A company watch or supply-chain watch can stop after preview.

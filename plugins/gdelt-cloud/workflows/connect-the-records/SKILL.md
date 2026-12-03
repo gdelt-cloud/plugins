@@ -1,11 +1,33 @@
 ---
-name: news-country-research
-description: Answer news, Story, Event and country questions with structured evidence and explicit coverage.
+name: connect-the-records
+description: "Follow the links between Stories, Events, Situations, entities, facilities and countries, from a summary or a list to the evidence behind it, and build a country or Situation brief from joined records."
 metadata:
   tool_exposure: named
 ---
 
-# News Country Research
+# Connect The Records
+
+Every record links to others, and the answer is usually one hop away. In the 30 days to 2026-12-03 almost no one followed those links: users stopped at one list, and the only common follow-up was a Story's articles. Use the ids a record returns; never build URLs or guess ids.
+
+## The links between records
+| From | To | How |
+|---|---|---|
+| A Story | its articles | `get_story_articles(story_id)`; `publisher_country_iso3` and `languages` narrow the sources |
+| A Story | its coded Events | `linked_events` ids on the Story, then `get_event(event_id)` |
+| An Event | the Story that reports it | `primary_story_url` and `story_refs`, then `get_story(story_id)` |
+| A Story or Event | the entities in it | `entity_refs` ids, then `get_entity(entity_id)`; `entity_link` says whether it acted or was mentioned |
+| An entity | its Stories, Events, Situations | `entity=id` on `search_stories`, `search_events`, `search_situations` (`skill://entity-everything/SKILL.md`) |
+| A Story or Event | the Situation it belongs to | `search_situations(story_id=…)` or `search_situations(event_uid=…)` |
+| A Situation | its members | `get_situation` with `include`, then `get_situation_stories`, `get_situation_events`, `get_situation_entities`; pass the `sit_…` id as `story_id` |
+| A facility | what happened near it | `facilities_context(facility_id, radius_km)`: a screening lead, not proof of an outage (`skill://facilities-and-assets/SKILL.md`) |
+| A country | everything about it | `get_country(iso3)`, `summarize_events(country=…, group_by="category")`, `search_stories(country=…)`, `search_situations(country=…)` |
+| A summary bucket | the records in it | the same filters plus the bucket's value (`group_by="category"` bucket `Protests` → `search_events(category=["Protests"], …)`) |
+| A Monitor run | the records it matched | `get_monitor_run_matches(monitor_id, run_id)` |
+
+Count with summaries and show evidence with lists, under identical filters: a page of records is a sample, not a total.
+
+## Situations
+A Situation is a maintained record of a developing story: its Stories, Events and entities, with editions over time. Search existing Situations (`search_situations`, `sort="rising"` for what is escalating) before considering `create_situation`; a one-time question does not authorize a saved object. Situation reads take the `sit_…` id in `story_id`.
 
 ## Country research
 Use the named country operations; optional `get_data_catalog(domain="gdelt_cloud", section="countries")` explains related choices. Use `get_countries` to identify available context and `get_country` for one country. Add `summarize_events` for counts/trends, or a bounded `search_events`/`search_stories` query for evidence. REST: `/api/v2/countries`, `/api/v2/countries/{iso3}`, `/api/v2/events/summary`, `/api/v2/events`, `/api/v2/stories`. Use the exact discovered date/filter names for each operation. Native macro series belong to `macro`; source-specific structural data must keep vintage, unit and attribution.

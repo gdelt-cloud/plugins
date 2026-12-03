@@ -5,4 +5,4 @@ description: Use this skill to build a dated country or regional risk time serie
 
 # Country Risk Series
 
-Read the [shared news country research workflow](../../workflows/news-country-research/SKILL.md) before selecting tools. This is the versioned workflow bundle shipped with this plugin; use these named-tool workflows with the current GDELT Cloud MCP release. Inspect the connected schema for exact arguments.
+Read the [shared connect the records workflow](../../workflows/connect-the-records/SKILL.md) before selecting tools. This is the versioned workflow bundle shipped with this plugin; use these named-tool workflows with the current GDELT Cloud MCP release. Inspect the connected schema for exact arguments.

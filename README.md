@@ -197,9 +197,11 @@ a Monitor webhook receiver, and end-to-end Monitor workflows:
 
 ## Links
 
-The data plugin's 0.11.1 release includes canonical workflow bundle
-`2026.12.02.named.1`, exported from the monorepo MCP package. Eight existing skill names route
-to five packaged `workflows/` files. `python3 scripts/validate.py` checks their SHA-256 manifest,
+The data plugin's 0.12.0 release includes canonical workflow bundle
+`2026.12.03.named.2`, exported from the monorepo MCP package. Its seven packaged `workflows/` files
+follow what users do: monitor anything, an entity and everything on it, connecting records, time
+windows and paging, facilities and assets, getting started, and building with the API. Eight
+existing skill names route to them. `python3 scripts/validate.py` checks their SHA-256 manifest,
 client manifests and packaged references. Client setup stays separate from shared workflows.
 Update or reinstall an existing coding plugin and restart the session to receive the release.
 OpenAI and Claude web connections and imported submission skills are separate release snapshots;

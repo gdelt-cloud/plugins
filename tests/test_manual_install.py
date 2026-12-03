@@ -27,7 +27,7 @@ class ManualInstallTests(unittest.TestCase):
                     self.assertTrue(dependency.is_file(), f'{skill.parent.name}: {relative}')
                     self.assertEqual(dependency.read_bytes(),
                                      (ROOT / 'plugins/gdelt-cloud' / relative[6:]).read_bytes())
-            self.assertEqual(len(list((installed / 'workflows').glob('*/SKILL.md'))), 5)
+            self.assertEqual(len(list((installed / 'workflows').glob('*/SKILL.md'))), 7)
 
     def test_readme_names_packaged_release(self):
         version = json.loads((ROOT / 'plugins/gdelt-cloud/workflows/manifest.json').read_text())['version']

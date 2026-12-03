@@ -1,11 +1,17 @@
 ---
-name: counterparties-assets
-description: Investigate company identities, energy owners, assets, and supply-chain disruption with source evidence.
+name: facilities-and-assets
+description: "Find facilities (energy, mining, processing, industrial sites, ports, data centres), their owners and operators, what happens near them, and how they connect to companies, supply chains and Situations."
 metadata:
   tool_exposure: named
 ---
 
-# Counterparties Assets
+# Facilities And Assets
+
+## Facilities and what happens near them
+- Find sites with `facilities_search`: `type`, `country`, `near="lat,lon,radius_km"`, `bbox`, `commodity`, `status`, an owner (`owner_search`, or `entity` with a resolved id) or an operator (`participant_entity` with `participant_role`). Open one with `facilities_get`.
+- What happened near a site: `facilities_context(facility_id, radius_km)` returns owner reporting and nearby Events and Stories. Nearby news is a screening lead; an outage or a supplier impact needs evidence about the site itself.
+- Watch a site: a hosted Monitor with subject `connected`, `target_type="facility"` and `target_ids`; add `nearby_radius_km` only when the user asks for nearby events (`skill://monitor-anything/SKILL.md`).
+- A company's sites and ownership: `get_entity(entity_id, include=[...])` (`skill://entity-everything/SKILL.md`), then the facility tools for detail.
 
 ## Supply-chain disruption
 Resolve named counterparties with `unified_entity_search` and inspect candidate IDs. Use `facilities_search`/`facilities_get` for unified asset context, then scoped Events/Stories for developments. Use filings relations only when a documented counterparty connection is needed. REST: `/api/v2/search`, `/api/v2/facilities`, `/api/v2/facilities/{facility_id}`, `/api/v2/events`, `/api/v2/stories`, and the documented filings relations endpoint. Consult optional `get_parameter_options` for unfamiliar source-specific filters; familiar valid operations run directly.
@@ -14,22 +20,12 @@ Evidence must distinguish a disclosed supplier/customer relation, ownership, nea
 
 For operating disruption, select evidence about the actual site, industrial estate, access route or utility. A short distance to an approximate news geocode is a screening lead, not a useful priority ranking by itself. Start with a geographically bounded semantic search for the disruption, then inspect selected Event/Story evidence and refine only material site aliases. Do not run a literal query for every plant/keyword or treat exact-name misses as an absence finding. If evidence cannot connect an incident to suppliers, say what is missing and ask for supplier locations or dependencies. Returned operator advisories can corroborate a material conclusion; web research remains optional and bounded, not a replacement for structured results.
 
-## Company watches
-Resolve the company once, then search a dated, bounded Story/Event sample with that identity. Use returned `entity_link`/roles and reporting to separate company actions, external policy/customer developments and incidental mentions. Inspect the most relevant Stories and their original articles; multiple articles can repeat one source. Unavailable Event enrichment means unknown, not no Events. Filings are useful for a specific disclosure question, not a mandatory extra pass for every company watch. An empty seven-day filing search does not refute a dated company announcement.
-
-Reconcile material disagreements in dates, currencies or amounts before ranking the findings. A translated Story title is a retrieval aid, not an authoritative financial amount. Start with returned original reporting; if the conflict changes the recommendation, a bounded primary-source check can supplement it. Do not silently drop a major development just because source reconciliation is needed. Label unresolved claims and identify the decisive missing evidence. Give two priorities, supported actors, the business implication and next check. For repetition, retain the resolved identity, date window, filters and record links. REST: `/api/v2/search`, `/api/v2/stories`, `/api/v2/events`, and documented detail/article endpoints; use discovered filing endpoints only when required by the question.
-
-## A company in one call
-For one company, open it once with `get_entity` and name what the question needs in `include`, for example `["filings", "relationships"]`; each block replaces a separate call, so ask only for the blocks the answer uses and size their lists with `include_limit`. Read each block's `status` before its lists: `empty` and `not_applicable` are answers; `timeout` and `unavailable` are failed reads to retry or disclose, never "none". A source the plan does not include is `null` and named in `meta.sources_unavailable`. Every list is `{total, items, next}`; `next` is the REST route for the rest of that list, so page further only when the question needs more than the preview, through the matching source tool with the cursor `next` carries. Read `meta.coverage` before quoting the news counts.
-
-When the user gives an official identifier, pass it as the entity id instead of searching by name: `cik:1321655`, `ticker:PLTR` or `lei:549300UVN46B3BBDHO85`. It resolves only through what a registry states: 404 when no registry holds it, 409 with the candidates when several entities do. Present 409 candidates rather than choosing one. `meta.identifier_resolution` shows the chain. `unified_entity_search` takes the same identifiers as filters (`ticker="PLTR"`), and `entity` on Events and Stories accepts them too. REST: `/api/v2/entities/ticker:PLTR?include=filings,relationships`.
-
 ## Energy ownership and registry questions
 For company registry or corporate-family questions, open the company with `get_entity` and `include` set to `["registry", "hierarchy"]`; leave them out of ordinary news lookups. Use the resolved company identity, especially when a company and its product share a name. The `hierarchy` block holds typed parent/child relationships; keep them separate from parent SEC and list summaries. Preserve relationship source, dates, null ownership percentages, source status and truncation. Parent CIKs, tickers and list counts belong to that parent, not the selected company. Accounting consolidation does not establish equity ownership. Withheld or unknown sections do not prove no records. If a selected related company carries only an ID, fetch its profile for the returned public link; do not hydrate every relative or invent URLs. REST: `/api/v2/entities/{entity_id}?include=registry,hierarchy`. Add `relationships` or `ownership` to the same `include` for disclosed counterparties or holders, and use specialist discovery only for the deeper source records the question requires.
 
-Use the named `energy_search_owners` and `energy_get_owner` operations directly. Consult optional `get_parameter_options` only for unfamiliar choices. A named owner lookup starts in the GEM ownership registry; cross-source identity questions start with unified search. Use `energy_assets_by_owner` only with the returned GEM entity ID. Asset-specific technology and native capacity are in energy tools; general cross-registry geography is in facilities.
+Find a GEM owner with `unified_entity_search(universe="energy")`, then use `energy_get_owner` directly. Consult optional `get_parameter_options` only for unfamiliar choices. A named owner lookup starts in the GEM ownership registry; cross-source identity questions start with unified search. Use `energy_assets_by_owner` only with the returned GEM entity ID. Asset-specific technology and native capacity are in energy tools; general cross-registry geography is in facilities.
 
-Facility owner filters (`entity`, including `facilities_by_owner`) match source-reported ownership links. Source coverage, unresolved identities and pagination limit the inventory; it is not a complete legal portfolio. For an owned-only answer, retain returned relationship evidence identifying ownership, with the source, role, date and stake when supplied; unknown stakes remain unknown. For operating sites, `participant_entity` with `participant_role="operator"` asks for that separate source-reported role. An operator, tenant or compute user is not necessarily an owner, and an ownership stake does not by itself establish control or operation.
+Facility owner filters (`entity` on `facilities_search`, and `include=["assets"]` on `get_entity`) match source-reported ownership links. Source coverage, unresolved identities and pagination limit the inventory; it is not a complete legal portfolio. For an owned-only answer, retain returned relationship evidence identifying ownership, with the source, role, date and stake when supplied; unknown stakes remain unknown. For operating sites, `participant_entity` with `participant_role="operator"` asks for that separate source-reported role. An operator, tenant or compute user is not necessarily an owner, and an ownership stake does not by itself establish control or operation.
 
 At the default canonical-site grain, an owner match does not imply that every unit at the site has the same owner. Inspect selected source observations when unit ownership matters. Owner filtering alone does not attach `matched_participation`; an explicit `participant_entity` query supplies that bounded participant evidence.
 
@@ -57,7 +53,7 @@ The corresponding REST paths are explicit:
 | `facilities_context` | `GET /api/v2/facilities/{facility_id}/context` | Bounded owner/parent reporting; `include=nearby` adds a separate geographic screen. Keep `date_start`, `date_end`, `limit` and `radius_km` explicit for a reproducible brief. |
 | `facilities_observations` | `GET /api/v2/facilities/{facility_id}/observations` | Native source capacities/material basis, units, reference years and shared-capacity evidence; optional source/commodity/year filters. |
 | `facilities_relationships` | `GET /api/v2/facilities/{facility_id}/relationships` | Evidence for physical links and participant roles; optional exact `relation_type`, not an ownership-only shortcut. |
-| `facilities_by_owner` | `GET /api/v2/facilities?entity=...` | The same owner-side directory matching; qualify each selected relationship before calling it owned. |
+| `facilities_search(entity=...)` | `GET /api/v2/facilities?entity=...` | The same owner-side directory matching; qualify each selected relationship before calling it owned. |
 
 Use a returned facility ID, inspect only the selected sites needed for the decision, and keep bounded pages (for example limit 25) with unchanged filters and the returned cursor. Observation reference years are independent of the news window. Append a few useful returned public facility/Event/Story links and source evidence; these REST paths are implementation recipes, not substitute public-record citations. Do not invent record URLs or treat the visible sample as a complete portfolio.
 
