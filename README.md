@@ -197,8 +197,8 @@ a Monitor webhook receiver, and end-to-end Monitor workflows:
 
 ## Links
 
-The data plugin's 0.12.0 release includes canonical workflow bundle
-`2026.12.03.named.2`, exported from the monorepo MCP package. Its seven packaged `workflows/` files
+The data plugin's 0.12.1 release includes canonical workflow bundle
+`2026.12.03.named.3`, exported from the monorepo MCP package. Its seven packaged `workflows/` files
 follow what users do: monitor anything, an entity and everything on it, connecting records, time
 windows and paging, facilities and assets, getting started, and building with the API. Eight
 existing skill names route to them. `python3 scripts/validate.py` checks their SHA-256 manifest,
